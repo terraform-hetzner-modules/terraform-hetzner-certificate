@@ -43,14 +43,8 @@ Preserve caller map keys to retain resource addresses. Default names depend on d
 certificate content plus revision. This supports create-before-destroy replacement without adding
 another provider. Exact name overrides require unique names when replacing resources.
 For forced replacement or private-key-only changes with identical public content, change revision as well.
-The module does not generate keys, issue uploaded certificates, or manage DNS.
-
-Private keys are inputs only and are excluded from outputs. Their provider state remains sensitive.
 Formr may conservatively mark a private key as exported when tracing the collection through an output
 comprehension; the explicit output projection excludes it, and a native test checks that exclusion.
-SDK resource IDs are provider-managed rather than creation inputs. The deprecated certificate alias
-adds no capabilities and is intentionally omitted.
-
 Live tests should verify issuance, a second no-change plan, certificate/domain rotation while referenced
 by a load balancer, consumer updates before old-certificate removal, and final teardown.
 Mock tests cannot validate PEM chains, key matching, DNS challenges, or certificate issuance/renewal.

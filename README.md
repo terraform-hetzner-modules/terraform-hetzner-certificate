@@ -32,27 +32,19 @@ Place your certificate chain in `fullchain.pem` and its matching private key in 
 `managed` and `uploaded` are independent maps keyed by stable, non-secret identifiers. Empty maps create
 no certificates. Keys must be known during planning; domains, certificate contents, and private keys may
 be computed. Shared `labels` apply to both collections, with per-certificate labels taking precedence.
-All supported inputs of `hcloud_managed_certificate` and `hcloud_uploaded_certificate` are exposed.
-The deprecated `hcloud_certificate` alias is intentionally excluded.
 
 Managed certificates use `domain_names` and are renewed by Hetzner. They require Hetzner DNS or ACME
 challenge delegation to a Hetzner DNS zone. Uploaded certificates work with external issuance and renewal.
 See [Hetzner's certificate requirements](https://docs.hetzner.com/networking/certificates/faq/).
-This module creates no DNS resources.
 
 Use `managed_ids.<key>` and `uploaded_ids.<key>` in load balancer service certificate lists. For example:
 `http = { certificates = [module.certificates.uploaded_ids.web] }` in our load balancer module.
 The `managed` and `uploaded` outputs expose certificate metadata by caller key. Uploaded metadata stays
-sensitive; private keys are deliberately excluded. Private keys still reside in Terraform state because
-of the provider's resource schema. Protect state and saved plans.
+sensitive. Protect state and saved plans.
 
 ## Replacement behavior
 
-Both resources use `create_before_destroy`. Default names combine certificate kind, caller key, and a
-12-character SHA-256 suffix derived from sorted managed domains or uploaded public certificate content,
-plus `revision`. No private key is included in that digest. New domain sets and renewed uploaded
-certificates therefore get different names, allowing the old and new resources to coexist while consumers
-switch IDs. Connect consumers using module outputs so Terraform can order those updates.
+Connect consumers using module outputs so Terraform can order updates during [replacement](docs/ARCHITECTURE.md#replacement-names).
 
 Changing `revision` changes the generated name. Use it together with a forced replacement or a key-only
 change that retains the same public certificate, since those replacements cannot be distinguished by
@@ -105,8 +97,9 @@ revision. Removal of a map entry deletes its certificate; remove it from consume
 ## Contributing
 
 See [CONTRIBUTING.md](docs/CONTRIBUTING.md) for local checks and contribution guidelines, and
-[UPGRADING.md](docs/UPGRADING.md) for compatibility and live acceptance checks. The generated
-[schema report](docs/SCHEMA.md) documents provider coverage and intentional omissions.
+[UPGRADING.md](docs/UPGRADING.md) for compatibility and live acceptance checks.
+The [architecture guide](docs/ARCHITECTURE.md) explains resource ownership and omissions.
+The [generated schema report](docs/SCHEMA.md) lists the provider fields.
 
 ## Authors
 
